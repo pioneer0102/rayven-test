@@ -66,7 +66,7 @@ flowchart TD
     A --> T1[check_statuspage]
     A --> T2[list_pagerduty_incidents]
     A --> T3[search_datadog_events]
-    A --> T4[search_runbook (RAG)]
+    A --> T4[search_runbook - RAG]
     A --> T5[post_slack_draft]
     T1 --> X1[StatusPage API]
     T2 --> X2[PagerDuty API]
