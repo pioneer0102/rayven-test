@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RAYVEN On-Call Copilot</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap");
+
+      :root {
+        --bg-1: #f7f5ef;
+        --bg-2: #f1e5d4;
+        --ink: #1f1b16;
+        --muted: #665f55;
+        --card: #fffdf8;
+        --line: #d8c8b0;
+        --accent: #b9552d;
+        --accent-strong: #8f3f20;
+        --ok: #1f7a59;
+        --shadow: 0 16px 60px rgba(85, 55, 22, 0.16);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Noto Sans JP", "Segoe UI", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 14% 12%, rgba(185, 85, 45, 0.22), transparent 36%),
+          radial-gradient(circle at 86% 84%, rgba(31, 122, 89, 0.2), transparent 32%),
+          linear-gradient(180deg, var(--bg-1), var(--bg-2));
+        min-height: 100vh;
+      }
+
+      .wrap {
+        width: min(980px, 92vw);
+        margin: 40px auto;
+      }
+
+      .header {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .eyebrow {
+        font-family: "Space Grotesk", sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--accent-strong);
+        font-size: 12px;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: "Space Grotesk", sans-serif;
+        font-weight: 700;
+        line-height: 1.05;
+        font-size: clamp(30px, 4.5vw, 52px);
+      }
+
+      .sub {
+        margin: 0;
+        max-width: 72ch;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .panel {
+        background: color-mix(in srgb, var(--card) 90%, white 10%);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 18px;
+        animation: rise 360ms ease-out;
+      }
+
+      .prompt-row {
+        display: grid;
+        gap: 10px;
+      }
+
+      label {
+        font-weight: 700;
+        font-size: 14px;
+      }
+
+      textarea {
+        width: 100%;
+        min-height: 110px;
+        resize: vertical;
+        padding: 14px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: #fffaf3;
+        color: var(--ink);
+        font-family: "Noto Sans JP", sans-serif;
+        font-size: 14px;
+      }
+
+      textarea:focus {
+        outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+        border-color: var(--accent);
+      }
+
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      button {
+        border: none;
+        background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+        color: #fff;
+        border-radius: 999px;
+        padding: 11px 18px;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: "Space Grotesk", sans-serif;
+        letter-spacing: 0.02em;
+        transition: transform 120ms ease, filter 120ms ease;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.04);
+      }
+
+      .hint {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .status {
+        margin-left: auto;
+        font-size: 13px;
+        color: var(--ok);
+        min-height: 20px;
+      }
+
+      .status.error {
+        color: #dc5147;
+      }
+
+      .out {
+        margin-top: 16px;
+        border: 1px dashed var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        background: #fffcf7;
+      }
+
+      .out h2 {
+        margin: 0 0 10px;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 18px;
+      }
+
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .examples {
+        margin-top: 12px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .chip {
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 7px 11px;
+        font-size: 12px;
+        font-family: "Noto Sans JP", sans-serif;
+        font-weight: 500;
+        letter-spacing: normal;
+        cursor: pointer;
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 700px) {
+        .wrap {
+          margin-top: 18px;
+        }
+
+        .panel {
+          padding: 14px;
+        }
+
+        .status {
+          width: 100%;
+          margin-left: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <section class="header">
+        <p class="eyebrow">rayven on-call copilot</p>
+        <h1>障害初動を15分で整える。</h1>
+        <p class="sub">
+          Datadog, PagerDuty, StatusPage, Runbookを横断し、現状サマリ・影響範囲・直近アクション・Slack共有文面を生成します。
+        </p>
+      </section>
+
+      <section class="panel">
+        <div class="prompt-row">
+          <label for="prompt">オペレーション指示</label>
+          <textarea id="prompt" placeholder="例: Datadogでservice:apiの異常を確認して、初動文を作って"></textarea>
+          <div class="actions">
+            <button id="run">Run Agent</button>
+            <span class="hint">APIキー未設定時はエラーが返ります。</span>
+            <span class="status" id="status"></span>
+          </div>
+        </div>
+
+        <div class="examples" id="examples"></div>
+
+        <div class="out" id="out" hidden>
+          <h2>Agent Output</h2>
+          <pre id="result"></pre>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const promptEl = document.getElementById("prompt");
+      const runBtn = document.getElementById("run");
+      const statusEl = document.getElementById("status");
+      const outEl = document.getElementById("out");
+      const resultEl = document.getElementById("result");
+      const examplesEl = document.getElementById("examples");
+
+      const examples = [
+        "GitHub statusとPagerDutyを確認して、現状サマリと15分アクションを作って",
+        "Datadogでservice:apiの異常を調べて、影響範囲と初動手順を出して",
+        "外部API劣化時のrunbookを参照してSlack報告文を作成して",
+      ];
+
+      for (const text of examples) {
+        const chip = document.createElement("button");
+        chip.className = "chip";
+        chip.type = "button";
+        chip.textContent = text;
+        chip.addEventListener("click", () => {
+          promptEl.value = text;
+          promptEl.focus();
+        });
+        examplesEl.appendChild(chip);
+      }
+
+      async function runAgent() {
+        const prompt = promptEl.value.trim();
+        if (!prompt) {
+          statusEl.classList.remove("error");
+          statusEl.textContent = "プロンプトを入力してください。";
+          return;
+        }
+
+        runBtn.disabled = true;
+        statusEl.classList.remove("error");
+        statusEl.textContent = "実行中...";
+
+        try {
+          const response = await fetch("/api/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt }),
+          });
+
+          const payload = await response.json();
+          if (!response.ok || !payload.ok) {
+            throw new Error(payload.error || "Request failed");
+          }
+
+          outEl.hidden = false;
+          resultEl.textContent = payload.answer;
+          statusEl.classList.remove("error");
+          statusEl.textContent = "完了";
+        } catch (error) {
+          outEl.hidden = false;
+          resultEl.textContent = `Error: ${error.message}`;
+          statusEl.classList.add("error");
+          statusEl.textContent = "失敗";
+        } finally {
+          runBtn.disabled = false;
+        }
+      }
+
+      runBtn.addEventListener("click", runAgent);
+      promptEl.addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+          runAgent();
+        }
+      });
+    </script>
+  </body>
+</html>
